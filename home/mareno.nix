@@ -41,6 +41,7 @@ in
     # Langs
     nodejs
     go
+    tree-sitter
   ];
 
   # ---------- the Nix way ----------
