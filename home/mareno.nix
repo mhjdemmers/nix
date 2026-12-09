@@ -37,6 +37,10 @@ in
 
     # Apps
     obsidian
+
+    # Langs
+    nodejs
+    go
   ];
 
   # ---------- the Nix way ----------
@@ -49,6 +53,12 @@ in
       user.email = "91221126+mhjdemmers@users.noreply.github.com";
       credential.helper = "cache";
     };
+  };
+
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings."*".AddKeysToAgent = "yes";
   };
 
   # Replaces systemd/.config/systemd/user/ssh-agent.service.
