@@ -25,6 +25,9 @@
     options = "--delete-older-than 14d";
   };
   nixpkgs.config.allowUnfree = true; # Obsidian
+  nixpkgs.config.permittedInsecurePackages = [
+    "firefox-esr-140-bin-unwrapped-140.17.0esr"
+  ];
 
   # ---------- basics ----------
   networking.hostName = "yoga";
@@ -70,13 +73,34 @@
 
   # ---------- laptop / Yoga bits ----------
   services.thermald.enable = true;     # Intel thermal management
-  services.upower.enable = true;       # battery info for waybar
+  services.upower = {
+    enable = true;
+    criticalPowerAction = "PowerOff";
+  };
+  services.tlp.settings = {
+    START_CHARGE_THRESH_BAT0 = 75;
+    STOP_CHARGE_THRESH_BAT0 = 80;
+  };
   services.fwupd.enable = true;        # firmware updates
   hardware.sensor.iio.enable = true;   # accelerometer, for auto-rotation later
 
   # ---------- services ----------
   services.tailscale.enable = true;
   services.openssh.enable = false;     # turn on if you want to SSH *into* the Yoga
+  # Windows PC share, mounted on first access over Tailscale
+  fileSystems."/mnt/desktop" = {
+    device = "//Desktop-1rjucgu/e";
+    fsType = "cifs";
+    options = [
+      "x-systemd.automount"
+      "noauto"
+      "x-systemd.idle-timeout=60"
+      "x-systemd.mount-timeout=5s"
+      "credentials=/etc/nixos/smb-secrets"
+      "uid=1000"
+      "gid=100"
+    ];
+  };
 
   # Lets prebuilt binaries (mise runtimes, Mason LSPs in Neovim) run on NixOS
   programs.nix-ld.enable = true;
@@ -84,6 +108,7 @@
   environment.systemPackages = with pkgs; [
     git
     vim # emergency editor
+    cifs-utils
   ];
 
   # Don't change this after installing, even when upgrading to a newer release.
