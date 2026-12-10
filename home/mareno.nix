@@ -36,7 +36,7 @@ in
     gcc gnumake unzip
 
     # Apps
-    obsidian
+    obsidian zotero
 
     # Langs
     nodejs
